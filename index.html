@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>달토끼 추격전</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="달토끼 추격전"><meta property="og:description" content="둘이서 하는 리듬 추격전. 링크를 열고 방에 들어오세요.">
+<meta property="og:image" content="https://joo-ra.github.io/moon-rabbit-chase/img/og.jpg">
+<link rel="icon" href="img/r.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body><div id="app">
+<div id="hud"><div class="top"><span id="role"></span><span id="turn"></span><button id="snd" aria-label="소리" aria-pressed="true"></button></div><div id="dist" class="num" aria-live="polite">25m</div><div id="track"><div id="link"></div><span id="tr" style="left:14px"></span><span id="tw"></span></div></div>
+<div id="view"><canvas id="scene"></canvas><div id="say" role="status" hidden><span id="s1"></span><small id="s2"></small></div><div class="bub" id="bf" hidden></div><div class="bub" id="bc" hidden></div><div id="words" hidden></div><button id="item" class="main" hidden></button><button id="talk" aria-expanded="false">말하기</button></div>
+<div id="pad"><p id="hint"></p><div id="plan" hidden><div id="slots"></div><div id="cards"></div><button id="ok" class="main"></button></div><div id="beat" hidden></div><canvas id="bar" hidden></canvas></div>
+<section id="home" class="over"><canvas id="poster"></canvas><div class="box"><h1>달토끼 추격전</h1><p id="rec"></p>
+<label for="name">내 이름<input id="name" maxlength="8" placeholder="이름" autocomplete="off"></label>
+<button id="make" class="main">방 만들기</button><div class="two"><input id="code" inputmode="numeric" maxlength="4" placeholder="방 번호" aria-label="방 번호 네 자리" autocomplete="off"><button id="join">들어가기</button></div><div class="two"><button id="solo">혼자 연습</button><button id="back" hidden>이어 하기</button></div><p class="note" id="net" role="status">연결을 확인하고 있습니다.</p></div></section>
+<section id="mid" class="over" hidden><canvas id="stage"></canvas><div class="box"><h2 id="mt"></h2><div class="num" id="mn"></div><p id="mp"></p><p id="mq" class="note"></p><button id="mb" class="main"></button><button id="invite" class="main" hidden></button><button id="mx">처음 화면으로</button></div></section>
+</div>
+<script type="module" src="main.js"></script>
+</body></html>

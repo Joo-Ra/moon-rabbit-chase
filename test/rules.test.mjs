@@ -1,0 +1,18 @@
+import test from'node:test';import assert from'node:assert/strict';import*as R from'../rules.js';globalThis.Image=class{};const{make,pos,judge,spot}=await import('../bars.js');
+const N=R.TURNS,O=[0,1,2,3,4],P=(h1,h2=[])=>({h:[h1,h2],c:[O,O],u:[[],[]]}),all=v=>Array(N).fill(v),{p,miss}=R.MOVE;
+test('도망자가 더 잘 맞추면 멀어지고 추격자가 더 잘 맞추면 가까워진다',()=>{assert.equal(R.replay(P([100]),P([50])).x,25+p/2);assert.equal(R.replay(P([50]),P([100])).x,25-p/2)});
+test('잡히면 라운드가 끝나고, 그 뒤에 더 친 기록은 쓰지 않는다',()=>{const s=R.replay(P([0,0,100,100],[100]),P([100,100,50],[50]));assert.ok(p+miss>=13);assert.deepEqual(s.E,[{t:2,x:0}]);assert.deepEqual([s.r,s.t,s.x,s.T.length],[1,1,25-p/2,3])});
+test('끝까지 버티면 라운드가 끝난다',()=>{const s=R.replay(P(all(100)),P(all(100)));assert.deepEqual([s.r,s.E[0]],[1,{t:N,x:25}])});
+test('보여 준 데까지만 계산한다',()=>{const a=P([100,100]),b=P([50,50]);assert.equal(R.replay(a,b,0,1).x,25+p/2);assert.equal(R.replay(a,b,0,0).x,25)});
+test('승자는 남긴 거리, 다음은 버틴 횟수로 정한다',()=>{assert.equal(R.winner([{t:8,x:9},{t:8,x:3}]),1);assert.equal(R.winner([{t:2,x:0},{t:5,x:0}]),-1);assert.equal(R.winner([{t:2,x:0},{t:2,x:0}]),0)});
+test('무작위로 채운 순서는 같은 묶음을 정해진 횟수까지만 쓴다',()=>{for(let n=0;n<200;n++){const o=R.fill([2,2]);assert.ok(R.isOrder(o));assert.deepEqual(o.slice(0,2),[2,2])}assert.equal(R.isOrder([2,2,2,0,1]),false)});
+test('어떤 순서든 길이가 같고, 반응할 시간과 앞 바와의 틈이 있다',()=>{for(let n=0;n<500;n++){const C=R.chart(R.fill());assert.equal(C.length,N);assert.ok(Math.abs(C.at(-1).hit-R.PACE.reduce((a,b)=>a+b*4,0))<1e-9);C.forEach((c,i)=>{assert.ok(c.lead>=R.LEAD_MIN&&c.lead<=R.LEAD_MAX);assert.ok(c.top>=c.lead);assert.ok(c.gap*R.SPB-c.top>=c.hw+.08+.05,'앞 바의 판정이 끝나기 전에 나오면 안 된다')})}});
+const each=f=>{for(const fx of[null,...R.ITEMS.map(i=>i.k)])for(let n=0;n<60;n++)for(const c of R.chart(R.fill()))f(c,fx)};
+test('바는 움직이는 채로 나오고, 어떤 방해를 받아도 제때 치면 100이 나온다',()=>each((c,fx)=>{const B=make(c,10,fx),K=B.K,g=B.tg.filter(g=>g.real);assert.equal(B.t0,10-(fx?c.top:c.lead));assert.notEqual(pos(B,B.t0),pos(B,B.t0+.05));assert.ok(B.s0>=-1e-9,K.n+fx+B.s0);
+ for(const q of g){assert.ok(Math.abs(pos(B,q.at)-spot(B,q,q.at))<1e-6,K.n+fx);assert.ok(q.at-B.t0>.33,fx+(q.at-B.t0));judge(B,q.at)}assert.equal(B.res.a,100);
+ for(const q of B.tg)if(K.f!=='ring')assert.ok(q.s>0&&q.s<=1,K.n+fx+q.s);
+ if(fx==='fake'){const[a,b]=B.tg.map(q=>spot(B,q,10));let d=Math.abs(a-b);if(K.f==='ring')d=Math.min(d,1-d);assert.ok(d>B.tg[0].w+B.tg[1].w,K.n+'가짜가 진짜와 겹친다')}}));
+test('정확도는 어긋난 시간에 비례하고, 놓치면 스스로 끝난다',()=>each((c,fx)=>{if(fx)return;assert.ok(Math.abs(judge(make(c,10),10+c.hw*.6).a-40)<=1);assert.equal(judge(make(c,10),10-c.hw*1.1).a,0);const B=make(c,10);assert.equal(judge(B,null,10.05),null);assert.equal(judge(B,null,10+c.hw+.09).a,0)}));
+test('쪼개진 표적은 두 번의 평균이다',()=>{const c=R.chart(O)[0];let B=make(c,10,'split');judge(B,B.tg[0].at);assert.equal(B.res,null);judge(B,null,10.3);assert.equal(B.res.a,50);B=make(c,10,'split');judge(B,10);assert.deepEqual(B.got,[0,100])});
+test('반짝이는 바는 두 사람에게 같다',()=>{const a=R.specials('1234/0/0/');assert.deepEqual(a,R.specials('1234/0/0/'));assert.equal(new Set(a).size,R.ITEM_BARS);assert.ok(a.every(i=>i<N-4))});
+test('잘못된 값은 버린다',()=>{const g={g:0,h:[[50],[]],c:[O,[]],u:[[1],[]]};assert.deepEqual(R.clean(g),g);for(const b of[{...g,c:[[9,0,1,2,3],[]]},{...g,c:[[0,1],[]]},{...g,h:[50]},{...g,u:[[9],[]]},{...g,h:[[1.5],[]]},{...g,c:[[2,2,2,1,1],[]]}])assert.equal(R.clean(b),null);assert.equal(R.cleanName('<b>달  '),'b달')});
